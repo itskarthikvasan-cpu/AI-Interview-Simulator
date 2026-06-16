@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Resume - AI Interview Simulator</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+  </head>
+  <body>
+    <div class="container">
+      <h1>Upload Resume</h1>
+      <p>Please upload your resume as a PDF file.</p>
+      {% if message %}
+        <div class="message">{{ message }}</div>
+      {% endif %}
+      <form method="post" action="/upload" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="resume">Choose PDF resume</label>
+          <input id="resume" name="resume" type="file" accept="application/pdf" required>
+        </div>
+        <button type="submit">Upload</button>
+      </form>
+      <p><a class="link-button" href="/">Back to Home</a></p>
+    </div>
+  </body>
+</html>

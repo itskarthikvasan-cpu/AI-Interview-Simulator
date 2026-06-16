@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Character encoding and viewport settings for responsive design. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Page title shown in browser tab. -->
+    <title>AI Evaluation Results - Interview Simulator</title>
+
+    <!-- Link to the external CSS file for styling. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Custom styles for the evaluation results page. -->
+    <style>
+        /* Style for the evaluation container. */
+        .evaluation-card {
+            background-color: #1f2937;
+            border-left: 4px solid #6366f1;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 0.375rem;
+        }
+
+        /* Style for the question in the evaluation card. */
+        .evaluation-card .eval-question {
+            color: #e5e7eb;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        /* Style for the user's answer in the evaluation. */
+        .evaluation-card .eval-answer {
+            background-color: #111827;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            color: #d1d5db;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin-bottom: 1rem;
+            border-left: 3px solid #8b5cf6;
+        }
+
+        /* Style for score display. */
+        .eval-score {
+            display: inline-block;
+            background-color: #4f46e5;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .eval-score.high {
+            background-color: #22c55e;
+        }
+
+        .eval-score.medium {
+            background-color: #f59e0b;
+        }
+
+        .eval-score.low {
+            background-color: #ef4444;
+        }
+
+        /* Style for feedback sections. */
+        .eval-feedback {
+            margin: 1rem 0;
+        }
+
+        .eval-feedback h4 {
+            color: #a5b4fc;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .eval-feedback p {
+            color: #d1d5db;
+            margin: 0.5rem 0;
+            line-height: 1.6;
+        }
+
+        /* Error message styling. */
+        .eval-error {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid #ef4444;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0.375rem;
+            color: #fca5a5;
+        }
+
+        /* Success message styling. */
+        .eval-success {
+            background-color: rgba(34, 197, 94, 0.1);
+            border-left: 4px solid #22c55e;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0.375rem;
+            color: #86efac;
+        }
+    </style>
+</head>
+<body>
+    <!-- Main container centered with max-width. -->
+    <div class="container">
+        <!-- Page heading. -->
+        <h1>AI Evaluation Results</h1>
+
+        <!-- Display the uploaded filename. -->
+        <p class="info-text">Resume: <strong>{{ filename }}</strong></p>
+
+        <!-- Success message to confirm evaluation completion. -->
+        <div class="eval-success">
+            ✓ All answers have been evaluated by Gemini AI!
+        </div>
+
+        <!-- Check if evaluations exist before displaying them. -->
+        {% if all_evaluations %}
+            <!-- Outer loop: iterate through each skill. -->
+            {% for skill in skills %}
+                <!-- Check if this skill has evaluations. -->
+                {% if skill in all_evaluations %}
+                    <!-- Section heading for each skill. -->
+                    <h2>{{ skill }}</h2>
+
+                    <!-- Inner loop: iterate through each question, answer, and evaluation for this skill. -->
+                    {% for item in all_evaluations[skill] %}
+                        <!-- Evaluation card for each question-answer pair. -->
+                        <div class="evaluation-card">
+                            <!-- Display the question. -->
+                            <div class="eval-question">
+                                Q: {{ item['question'] }}
+                            </div>
+
+                            <!-- Display the user's answer. -->
+                            {% if item['answer'] and item['answer'].strip() %}
+                                <div class="eval-answer">
+                                    A: {{ item['answer'] }}
+                                </div>
+                            {% else %}
+                                <div class="eval-answer" style="color: #9ca3af; font-style: italic;">
+                                    [No answer provided]
+                                </div>
+                            {% endif %}
+
+                            <!-- Display the AI evaluation. -->
+                            {% if item['evaluation'] and 'error' not in item['evaluation'] %}
+                                <!-- Display the score with color coding. -->
+                                {% set score = item['evaluation'].get('score', 'N/A') %}
+                                {% if score != 'N/A' %}
+                                    {% set score_int = score|int(default=0) %}
+                                    {% if score_int >= 8 %}
+                                        <div class="eval-score high">Score: {{ score }}/10</div>
+                                    {% elif score_int >= 5 %}
+                                        <div class="eval-score medium">Score: {{ score }}/10</div>
+                                    {% else %}
+                                        <div class="eval-score low">Score: {{ score }}/10</div>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="eval-score">Score: {{ score }}/10</div>
+                                {% endif %}
+
+                                <!-- Display strengths. -->
+                                <div class="eval-feedback">
+                                    <h4>💪 Strengths:</h4>
+                                    <p>{{ item['evaluation'].get('strengths', 'Not evaluated') }}</p>
+                                </div>
+
+                                <!-- Display weaknesses. -->
+                                <div class="eval-feedback">
+                                    <h4>⚠️ Areas for Improvement:</h4>
+                                    <p>{{ item['evaluation'].get('weaknesses', 'Not evaluated') }}</p>
+                                </div>
+
+                                <!-- Display suggestions. -->
+                                <div class="eval-feedback">
+                                    <h4>💡 Suggestions:</h4>
+                                    <p>{{ item['evaluation'].get('suggestions', 'Not evaluated') }}</p>
+                                </div>
+                            {% else %}
+                                <!-- Display error if evaluation failed. -->
+                                <div class="eval-error">
+                                    ❌ Evaluation Error: {{ item['evaluation'].get('error', 'Unknown error occurred') }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+
+            <!-- Navigation buttons at the bottom. -->
+            <div style="margin-top: 2rem; text-align: center;">
+                <!-- Button to print or save evaluation results. -->
+                <button onclick="window.print()" class="submit-btn" style="margin-right: 1rem;">
+                    Print / Save Evaluation
+                </button>
+
+                <!-- Link to go back to home page. -->
+                <a href="{{ url_for('index') }}" class="link-button">Back to Home</a>
+            </div>
+        {% else %}
+            <!-- If no evaluations are available, show an error message. -->
+            <p class="message-box" style="color: #fca5a5;">
+                No evaluations found. Please submit your interview answers first.
+            </p>
+
+            <!-- Link to the upload page. -->
+            <a href="{{ url_for('upload') }}" class="link-button">Upload Resume</a>
+        {% endif %}
+    </div>
+</body>
+</html>

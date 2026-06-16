@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Questions - AI Interview Simulator</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+  </head>
+  <body>
+    <div class="container">
+      <h1>Interview Questions</h1>
+      
+      <!-- Display the uploaded resume filename. -->
+      <p><strong>Uploaded file:</strong> {{ filename }}</p>
+      
+      <!-- Display the total number of detected skills. -->
+      <p><strong>Total detected skills:</strong> {{ total_skills }}</p>
+
+      <!-- Check if any skills were detected. -->
+      {% if skills %}
+        <!-- Display the list of detected skills. -->
+        <div class="message">
+          <h2>Detected Skills</h2>
+          <ul>
+            {% for skill in skills %}
+              <li>{{ skill }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- Display interview questions for each detected skill. -->
+        <div class="message">
+          <h2>Interview Questions</h2>
+          
+          <!-- Loop through each detected skill. -->
+          {% for skill in skills %}
+            <!-- Check if interview questions exist for this skill. -->
+            {% if skill in questions %}
+              <h3>{{ skill }}</h3>
+              <ol>
+                <!-- Display all questions for the current skill. -->
+                {% for question in questions[skill] %}
+                  <li>{{ question }}</li>
+                {% endfor %}
+              </ol>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <!-- Display a message if no skills were detected. -->
+        <div class="message">
+          No skills were detected from the resume. Please upload a resume with relevant skills.
+        </div>
+      {% endif %}
+
+      <!-- Button to proceed to answer submission page. -->
+      {% if skills %}
+        <div style="margin: 2rem 0; text-align: center;">
+          <a href="{{ url_for('answer_submission') }}" class="submit-btn" style="display: inline-block; padding: 0.75rem 1.5rem; text-decoration: none;">
+            Start Answering Questions
+          </a>
+        </div>
+      {% endif %}
+
+      <!-- Navigation links to upload another file or go back home. -->
+      <p><a class="link-button" href="/upload">Upload Another Resume</a></p>
+      <p><a class="link-button" href="/">Back to Home</a></p>
+    </div>
+  </body>
+</html>

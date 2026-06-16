@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detected Skills - AI Interview Simulator</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+  </head>
+  <body>
+    <div class="container">
+      <h1>Resume Skills Detected</h1>
+      <p><strong>Uploaded filename:</strong> {{ filename }}</p>
+      <p><strong>Total detected skills:</strong> {{ total }}</p>
+
+      {% if skills %}
+        <div class="message">
+          <h2>Extracted Skills</h2>
+          <ul>
+            {% for skill in skills %}
+              <li>{{ skill }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% else %}
+        <div class="message">
+          No skills were detected from the resume text.
+        </div>
+      {% endif %}
+
+      <p><a class="link-button" href="/upload">Upload Another Resume</a></p>
+      <p><a class="link-button" href="/">Back to Home</a></p>
+    </div>
+  </body>
+</html>

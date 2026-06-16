@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Character encoding and viewport settings for responsive design. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Page title shown in browser tab. -->
+    <title>Answer Interview Questions</title>
+
+    <!-- Link to the external CSS file for styling. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Main container centered with max-width. -->
+    <div class="container">
+        <!-- Page heading with title. -->
+        <h1>Answer Your Interview Questions</h1>
+
+        <!-- Display the uploaded filename for context. -->
+        <p class="info-text">Resume: <strong>{{ filename }}</strong></p>
+
+        <!-- Display total number of detected skills. -->
+        <p class="info-text">Total Skills Detected: <strong>{{ total_skills }}</strong></p>
+
+        <!-- Start of the form that will submit to /submit_answers route. -->
+        <!-- method="POST" sends form data as HTTP POST request. -->
+        <!-- The form will be processed by the submit_answers() function in app.py. -->
+        <form method="POST" action="{{ url_for('submit_answers') }}">
+            <!-- Check if questions exist before displaying them. -->
+           {% if questions %}
+    {% for skill in skills %}
+        {% if skill in questions %}
+            <h2>{{ skill }}</h2>
+
+            {% for question in questions[skill] %}
+                <div class="question-block">
+                    <label for="{{ skill }}_{{ loop.index0 }}">
+                        <strong>Question {{ loop.index }}:</strong> {{ question }}
+                    </label>
+
+                    <textarea
+                        id="{{ skill }}_{{ loop.index0 }}"
+                        name="{{ skill }}_{{ loop.index0 }}"
+                        rows="5"
+                        placeholder="Type your answer here..."
+                        style="width: 100%; margin-top: 0.5rem; padding: 0.75rem; border: 1px solid #4b5563; background-color: #0f1419; color: #d1d5db; border-radius: 0.375rem; font-family: Arial, sans-serif; font-size: 1rem;">
+                    </textarea>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endfor %}
+
+    <button type="submit" class="submit-btn">Submit Answers</button>
+    <a href="{{ url_for('index') }}" class="link-button">Back to Home</a>
+
+{% else %}
+    <p class="message-box" style="color: #fca5a5;">
+        No questions found. Please upload a resume first.
+    </p>
+
+    <a href="{{ url_for('upload') }}" class="link-button">Upload Resume</a>
+{% endif %}
+        </form>
+    </div>
+
+    <!-- Optional: Link to JavaScript file if you want to add client-side functionality. -->
+    <!-- <script src="{{ url_for('static', filename='js/script.js') }}"></script> -->
+</body>
+</html>
