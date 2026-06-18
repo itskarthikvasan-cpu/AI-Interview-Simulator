@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard — AI Interview Simulator{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1.5rem">
+  <div class="card">
+    <h3>Uploaded Resumes</h3>
+    <div style="font-size:2rem;font-weight:700">{{ upload_count }}</div>
+  </div>
+  <div class="card">
+    <h3>Skills Detected</h3>
+    <div style="font-size:1.1rem">{{ stats.skills|length }} unique</div>
+  </div>
+  <div class="card">
+    <h3>Questions Answered</h3>
+    <div style="font-size:2rem;font-weight:700">{{ stats.total_answers }}</div>
+  </div>
+  <div class="card">
+    <h3>Average AI Score</h3>
+    <div style="font-size:2rem;font-weight:700">{{ stats.avg_score if stats.avg_score is not none else 'N/A' }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Welcome, {{ user.full_name }}</h3>
+  <p style="color:rgba(255,255,255,0.8)">Quick links</p>
+  <div style="display:flex;gap:0.5rem;margin-top:1rem">
+    <a class="btn" href="{{ url_for('upload') }}">Upload Resume</a>
+    <a class="btn ghost" href="{{ url_for('evaluate_answers') }}">View Results</a>
+  </div>
+</div>
+{% endblock %}

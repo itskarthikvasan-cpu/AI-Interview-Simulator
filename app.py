@@ -1,7 +1,8 @@
 from dotenv import load_dotenv
 
 load_dotenv()
-from flask import Flask, render_template, request, session
+from flask import Flask, render_template, request, session, redirect, url_for, flash
+from functools import wraps
 from werkzeug.utils import secure_filename
 from PyPDF2 import PdfReader
 import os
@@ -122,6 +123,23 @@ questions_database = {
         'What is a greedy algorithm?',
     ],
 }
+
+# Import local models and initialize DB
+from models import init_db, create_user, verify_user, get_user_by_id, get_user_by_email, store_evaluation, get_user_evaluation_stats
+
+
+# Initialize database on startup
+init_db()
+
+
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not session.get('user_id'):
+            flash('Please log in to access this page.', 'warning')
+            return redirect(url_for('login', next=request.path))
+        return f(*args, **kwargs)
+    return decorated_function
 
 
 def allowed_file(filename):
@@ -297,10 +315,14 @@ def parse_gemini_response(response_text):
 @app.route('/')
 def index():
     # Show the homepage with the upload resume button.
-    return render_template('index.html')
+    user = None
+    if session.get('user_id'):
+        user = get_user_by_id(session.get('user_id'))
+    return render_template('index.html', user=user)
 
 
 @app.route('/upload', methods=['GET', 'POST'])
+@login_required
 def upload():
     # The upload page supports both showing the form and handling the file upload.
     if request.method == 'POST':
@@ -373,7 +395,72 @@ def upload():
     return render_template('upload.html', message=None)
 
 
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    if request.method == 'POST':
+        full_name = request.form.get('full_name')
+        email = request.form.get('email')
+        password = request.form.get('password')
+        if not (full_name and email and password):
+            flash('All fields are required.', 'danger')
+            return redirect(url_for('register'))
+        # Check whether email already exists
+        existing = get_user_by_email(email)
+        if existing:
+            flash('Email already registered. Please login.', 'warning')
+            return redirect(url_for('login'))
+
+        # Use create_user; it returns None if insertion fails
+        user_id = create_user(full_name, email, password)
+        if user_id:
+            session['user_id'] = user_id
+            flash('Registration successful. Welcome!', 'success')
+            return redirect(url_for('dashboard'))
+        else:
+            flash('Registration failed. Email may already be in use.', 'danger')
+            return redirect(url_for('register'))
+
+    return render_template('register.html')
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        email = request.form.get('email')
+        password = request.form.get('password')
+        user = verify_user(email, password)
+        if user:
+            session['user_id'] = user['id']
+            flash('Logged in successfully.', 'success')
+            next_url = request.args.get('next') or url_for('dashboard')
+            return redirect(next_url)
+        else:
+            flash('Invalid credentials.', 'danger')
+            return redirect(url_for('login'))
+
+    return render_template('login.html')
+
+
+@app.route('/logout')
+def logout():
+    session.pop('user_id', None)
+    flash('You have been logged out.', 'info')
+    return redirect(url_for('index'))
+
+
+@app.route('/dashboard')
+@login_required
+def dashboard():
+    user = get_user_by_id(session.get('user_id'))
+    # Basic dashboard stats: uploaded resumes count, skills detected, questions answered, average score
+    stats = get_user_evaluation_stats(user['id'])
+    # For uploaded resume count we'll count files in uploads directory
+    upload_count = len([f for f in os.listdir(app.config['UPLOAD_FOLDER']) if f.lower().endswith('.pdf')])
+    return render_template('dashboard.html', user=user, stats=stats, upload_count=upload_count)
+
+
 @app.route('/answer_submission', methods=['GET'])
+@login_required
 def answer_submission():
     # Display the interview questions with textareas for the user to enter their answers.
     # Retrieve the questions and skills from the session (stored during PDF upload).
@@ -397,6 +484,7 @@ def answer_submission():
 
 
 @app.route('/submit_answers', methods=['POST'])
+@login_required
 def submit_answers():
     # Process the submitted answers from the form.
     # request.form contains all the form fields submitted by the user.
@@ -454,6 +542,7 @@ def submit_answers():
 
 
 @app.route('/evaluate_answers', methods=['GET'])
+@login_required
 def evaluate_answers():
     # Retrieve the answers and questions from the session.
     # This route processes all submitted answers and evaluates them using Gemini.

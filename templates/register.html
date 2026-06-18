@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Register — AI Interview Simulator{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:640px;margin:2rem auto;padding:2rem">
+  <h2>Create an account</h2>
+  <form method="post" action="{{ url_for('register') }}" style="margin-top:1rem">
+    <div class="form-group">
+      <label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" type="text" required style="width:100%;padding:.6rem;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit">
+    </div>
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required style="width:100%;padding:.6rem;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit">
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required style="width:100%;padding:.6rem;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit">
+    </div>
+    <button type="submit" class="btn">Create account</button>
+    <p style="margin-top:1rem">Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+  </form>
+</div>
+{% endblock %}

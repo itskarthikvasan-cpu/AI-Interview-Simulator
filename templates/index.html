@@ -1,17 +1,20 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Interview Simulator</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-  </head>
-  <body>
-    <div class="container">
+{% extends 'base.html' %}
+
+{% block title %}AI Interview Simulator — Home{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div>
       <h1>AI Interview Simulator</h1>
-      <p>Practice your technical interview with an easy-to-use simulator. Upload your resume to get started and keep building confidence for your next interview.</p>
-      <a class="button-link" href="/upload">Upload Resume</a>
+      <p>Upload your resume, generate personalized interview questions, answer them, and get AI-powered feedback.</p>
+      <div style="margin-top:1.5rem">
+        <a class="btn" href="{{ url_for('upload') }}">Get Started</a>
+        <a class="btn ghost" href="{{ url_for('login') }}" style="margin-left:0.75rem">Login</a>
+      </div>
     </div>
-    <script src="/static/js/script.js"></script>
-  </body>
-</html>
+
+    <div class="card" style="display:flex;align-items:center;justify-content:center;min-height:280px">
+      <img src="/static/img/hero-illustration.svg" alt="AI illustration" style="width:100%;max-width:360px;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.6))">
+    </div>
+  </section>
+{% endblock %}
